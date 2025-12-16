@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        div{
+            text-align: center;
+            font-size: 2em;
+            margin: 10px;
+        }
+        #tiempo_restante{
+            font-size: 50px;
+            position: absolute;
+            left: 800px;
+            top: 45px;
+        }
+    </style>
+</head>
+<body>
+    
+<div>Haz click en las diferencia de la imagen de la derecha</div>
+<div>tiempo restante: <span id="tiempo_restante"></span> </div>
+<div>
+    <canvas id="juego" width="800" height="400" ></canvas>
+</div>
+<div id="consola" ></div>
+
+<script src="jquery.js"></script>
+<script>
+
+let juego_activo = true
+
+/** @type {HTMLCanvasElement} */
+let canvas = document.getElementById("juego")
+let ctx = canvas.getContext("2d")
+
+let imagen_izquierda = new Image()
+let imagen_derecha = new Image()
+
+let tiempo = 3
+
+imagen_izquierda.src = "imagen_original_1.jpg"
+imagen_derecha.src = "imagen_diferencias_1.jpg"
+
+
+function dibujar(){
+    ctx.drawImage(imagen_izquierda,0,0,400,400)
+    ctx.drawImage(imagen_derecha,400,0,400,400)
+}
+//asi decimos que hacer cuando se descargue la imagen 
+imagen_izquierda.onload = function(){
+    dibujar()
+}
+imagen_derecha.onload = function(){
+    dibujar()
+}
+//bloque de atencion al raton
+$("#juego").click(function(e){
+    if ( ! juego_activo ){
+        //a la que se hace un return la funcion se corta y termina
+        return
+    }
+    //esta es la formula que nos da jquery para dectar click de raton
+    //en el elemento de id juego
+    let x = e.pageX - $("#juego").offset().left
+    let y = e.pageY - $("#juego").offset().top
+    x = Math.ceil(x) //redondeo hacia arriba
+    y = Math.ceil(y)
+    $("#consola").html( "click en x: " + x + " y: " + y )
+    //detectar primera diferencia
+    if( x >= 546 && x <= 584 && y >= 123 && y <= 163 ){
+        alert("muy bien, has adivinado la primera diferencia")
+        //prueba cambio de imagen:
+        imagen_izquierda.src = "imagen_original_2.jpg"
+        imagen_derecha.src = "imagen_diferencias_2.jpg"
+        imagen_izquierda.onload = function(){
+            dibujar()
+        }
+        imagen_derecha.onload = function(){
+            dibujar()
+        }
+    }else{
+        alert("has fallado")
+    }
+})//end click 
+
+//bloque contador de tiempo
+function cuenta_atras(){
+    $("#tiempo_restante").html(tiempo)
+    $("#tiempo_restante").animate( {
+        "fontSize" : "60px"
+    },200 )
+    setTimeout(function(){
+        $("#tiempo_restante").animate( {
+            "fontSize" : "50px"
+        },200 )
+    },400)
+
+    tiempo--
+    if( tiempo == -1){
+        juego_activo = false
+        alert("GAME OVER")
+        clearInterval(intervalo)
+    }
+}
+$("#tiempo_restante").html(tiempo)
+let intervalo = setInterval(cuenta_atras,1000)
+
+</script>
+
+
+</body>
+</html>
